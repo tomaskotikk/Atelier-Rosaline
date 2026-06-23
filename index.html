@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ateliér Rosaline Zlín | Pokročilá péče o pleť</title>
+  <meta name="description" content="Ateliér Rosaline Zlín – luxusní dermatologické studio. Viditelné výsledky, individuální péče a moderní technologie v srdci Zlína.">
+  <meta name="keywords" content="péče o pleť, Zlín, laser, ošetření pleti, Matis Paris, Lasocare, dermatologie, ateliér">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #070707;
+      --bg2:       #0C0B0A;
+      --bg3:       #111008;
+      --light:     #F6F2ED;
+      --light2:    #EDE8E0;
+      --light3:    #E4DDD3;
+      --text:      #EAE4DB;
+      --text-dim:  #d3d0cc;
+      --dark-text: #1E1A16;
+      --gold:      #BFA278;
+      --gold-l:    #D4BA90;
+      --gold-xl:   #E8D5B0;
+      --gold-d:    #8A7250;
+      --mint:      rgba(148, 198, 178, 0.55);
+      --mint-bg:   rgba(140, 200, 175, 0.07);
+      --border:    rgba(191, 162, 120, 0.14);
+      --border-l:  rgba(191, 162, 120, 0.25);
+      --glass:     rgba(255,255,255,0.03);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── CURSOR ─── */
+    #cur { position:fixed; width:7px; height:7px; background:var(--gold); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:width .25s,height .25s,background .25s,opacity .3s; }
+    #cur-ring { position:fixed; width:34px; height:34px; border:1px solid rgba(191,162,120,.45); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .35s,height .35s,border-color .3s; }
+
+    /* ─── LOADER ─── */
+    #loader {
+      position:fixed; inset:0; background:#070707; z-index:9000;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.8rem;
+    }
+    .ld-logo {
+      font-family:'Cormorant Garamond',serif; font-size:clamp(2.8rem,7vw,6.5rem); font-weight:300;
+      letter-spacing:.35em; color:transparent; -webkit-text-stroke:1px var(--gold); opacity:0;
+    }
+    .ld-bar { width:0; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+    .ld-sub {
+      font-size:.65rem; font-weight:200; letter-spacing:.45em; text-transform:uppercase;
+      color:var(--text-dim); opacity:0;
+    }
+
+    /* ─── PROGRESS BAR ─── */
+    #prog { position:fixed; top:0; left:0; height:2px; background:linear-gradient(90deg,var(--gold-d),var(--gold),var(--gold-xl)); z-index:1000; width:0; }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:200;
+      padding:1.6rem 5rem; display:flex; align-items:center; justify-content:space-between;
+      transition:background .5s, padding .4s, border-color .5s; border-bottom:1px solid transparent;
+    }
+    nav.scrolled {
+      background:rgba(7,7,7,.88); backdrop-filter:blur(24px);
+      padding:1rem 5rem; border-bottom-color:var(--border);
+    }
+    .nav-logo { font-family:'Cormorant Garamond',serif; font-size:1.15rem; font-weight:400; letter-spacing:.22em; color:var(--text); text-decoration:none; }
+    .nav-logo b { color:var(--gold); font-weight:400; }
+    .nav-burger { display:none; flex-direction:column; gap:5px; padding:4px; margin-left:auto; }
+    .nav-burger span { display:block; width:22px; height:1px; background:var(--text); transition:all .3s; }
+    .nav-burger { cursor: pointer; }
+
+    /* ─── SECTION INDICATOR ─── */
+    #si { position:fixed; right:2.5rem; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:.55rem; z-index:50; opacity:0; transition:opacity .5s; }
+    #si.vis { opacity:1; }
+    .si-dot { width:5px; height:5px; border-radius:50%; background:var(--text-dim); transition:background .3s,transform .3s; cursor:none; }
+    .si-dot.on { background:var(--gold); transform:scale(1.6); }
+
+    /* ─── TOAST ─── */
+    #toast { position:fixed; bottom:2rem; left:2rem; background:rgba(7,7,7,.84); backdrop-filter:blur(20px); border:1px solid var(--border); padding:.9rem 1.4rem; display:flex; align-items:center; gap:.7rem; z-index:300; transform:translateY(100px); opacity:0; transition:transform .5s,opacity .5s; }
+    #toast.on { transform:translateY(0); opacity:1; }
+    .toast-dot { width:5px; height:5px; background:var(--gold); border-radius:50%; animation:blink 1.8s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.75)} }
+    .toast-txt { font-size:.68rem; font-weight:200; letter-spacing:.1em; color:var(--text-dim); }
+    .toast-txt b { color:var(--gold); font-weight:400; }
+
+    /* ─── HERO ─── */
+    #hero { height:100vh; display:grid; grid-template-columns:54% 46%; position:relative; overflow:hidden; }
+    .hero-l { display:flex; flex-direction:column; justify-content:flex-start; padding:4rem 3.5rem 3rem 8rem; position:relative; z-index:2; }
+    .hero-eyebrow { font-size:.66rem; font-weight:200; letter-spacing:.5em; text-transform:uppercase; color:var(--gold); margin-bottom:2rem; display:flex; align-items:center; gap:1rem; }
+    .hero-eyebrow::before { content:''; display:block; width:36px; height:1px; background:var(--gold); }
+
+    .hero-h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(3.8rem,6.5vw,8rem); font-weight:300; line-height:.93; letter-spacing:-.02em; margin-bottom:2.8rem; }
+    .hero-h1 em { font-style:italic; color:var(--gold-l); }
+    .hero-line { display:block; overflow:hidden; }
+    .hero-line-in { display:block; transform:translateY(110%); }
+
+    .hero-p { font-size:.92rem; font-weight:200; line-height:1.85; color:var(--text); max-width:760px; margin-bottom:2.2rem; }
+    .hero-p b { color:var(--text); font-weight:600; }
+
+    .cta-row { display:flex; align-items:center; gap:2.2rem; }
+    .btn-gold {
+      display:inline-flex; align-items:center; gap:.7rem; font-size:.75rem; font-weight:400;
+      letter-spacing:.2em; text-transform:uppercase; color:var(--bg); background:var(--gold);
+      padding:.95rem 2.4rem; text-decoration:none; position:relative; overflow:hidden; transition:transform .3s;
+    }
+    .btn-gold::before { content:''; position:absolute; inset:0; background:var(--gold-l); transform:translateX(-102%); transition:transform .4s ease; }
+    .btn-gold span { position:relative; z-index:1; }
+    .btn-gold:hover::before { transform:translateX(0); }
+    .btn-gold:hover { transform:translateY(-2px); }
+
+    .btn-line { font-size:.75rem; font-weight:300; letter-spacing:.15em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; display:flex; align-items:center; gap:.5rem; transition:color .3s; }
+    .btn-line:hover { color:var(--gold); }
+
+    .hero-stats { display:flex; gap:3.5rem; margin-top:2rem; padding-top:1.2rem; border-top:1px solid var(--border); align-items:flex-end }
+    .h-stat-n { font-family:'Cormorant Garamond',serif; font-size:2.8rem; font-weight:300; color:var(--gold-l); line-height:1; display:block; }
+    .h-stat-l { font-size:.68rem; font-weight:300; letter-spacing:.28em; text-transform:uppercase; color:var(--text); margin-top:.4rem; display:block; opacity:.95 }
+
+    .hero-footer { position:absolute; left:4rem; right:4rem; bottom:2.6rem; display:flex; align-items:center; justify-content:space-between; gap:2rem; }
+    .hero-inner { padding-bottom:8.5rem; }
+    @media(max-width:1100px){ .hero-footer{ position:static; flex-direction:column; gap:1.2rem; padding-top:1rem } }
+
+    /* Hero right side visual */
+    .hero-r { position:relative; overflow:hidden; }
+    .hero-vis { position:absolute; inset:0; background:linear-gradient(135deg,#0F0D0B,#1C170F); }
+    .h-orb { position:absolute; border-radius:50%; filter:blur(70px); animation:orbf 9s ease-in-out infinite; }
+    .h-orb-1 { width:55%; height:55%; top:5%; left:15%; background:radial-gradient(circle,rgba(191,162,120,.18),transparent 65%); animation-delay:0s; }
+    .h-orb-2 { width:42%; height:45%; bottom:10%; right:5%; background:radial-gradient(circle,rgba(140,200,175,.14),transparent 65%); animation-delay:-3.5s; }
+    .h-orb-3 { width:30%; height:55%; top:35%; left:5%; background:radial-gradient(circle,rgba(191,162,120,.07),transparent 70%); animation-delay:-6s; }
+    @keyframes orbf { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(5%,-8%) scale(1.06)} 66%{transform:translate(-4%,6%) scale(.95)} }
+
+    .h-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(191,162,120,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(191,162,120,.025) 1px,transparent 1px); background-size:55px 55px; }
+
+    .hero-ring-wrap { position:absolute; bottom:14%; right:8%; width:130px; height:130px; }
+    .hero-ring-wrap svg { animation:spin 22s linear infinite; }
+    @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+    .hero-scan { position:absolute; top:0; left:50%; width:1px; height:100%; background:linear-gradient(180deg,transparent 0%,var(--gold) 50%,transparent 100%); opacity:.12; animation:scan 6s ease-in-out infinite; }
+    @keyframes scan { 0%,100%{opacity:.08;transform:translateX(0)} 50%{opacity:.2;transform:translateX(20px)} }
+
+    /* ─── HERO MAIN IMAGE + BRAND ─── */
+    .hero-main { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; opacity:.65; filter:grayscale(.02) saturate(.9); }
+    .hero-vis::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(7,7,7,.6),rgba(7,7,7,.35)); z-index:2; }
+    /* left-side slogan and tagline */
+    .hero-slogan { font-family:'Cormorant Garamond',serif; font-size:clamp(3rem,7vw,6.4rem); letter-spacing:.02em; margin:0 0 .6rem 0; line-height:1; max-width:760px; }
+    .hero-slogan .s1{ color:var(--light); display:inline-block; }
+    .hero-slogan .s2{ color:var(--gold); display:inline-block; margin-left:.4rem }
+    .hero-slogan .ssep{ color:rgba(191,162,120,.7); margin:0 .3rem }
+    .hero-tagline-left { color:var(--text); font-size:.98rem; max-width:760px; margin-bottom:1rem; }
+    @media(max-width:1100px){ .hero-slogan{font-size:3.2rem} }
+
+    /* center hero content within the left column */
+    .hero-l { position:relative; display:flex; justify-content:center; align-items:center; padding:0 3rem; }
+    .hero-inner { width:100%; max-width:760px; }
+    .hero-slogan,.hero-tagline-left,.hero-p,.cta-row,.hero-stats{ text-align:left }
+    @media(min-width:1101px){
+      .hero-slogan,.hero-tagline-left,.hero-p,.cta-row,.hero-stats{ margin-left:auto; margin-right:auto }
+    }
+    @media(max-width:1100px){
+      .hero-l{padding:9rem 2.5rem 6rem}
+      .hero-slogan{font-size:2.6rem}
+    }
+
+    /* service images inside panels */
+    .srv-vis img.srv-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.14; z-index:0; }
+
+    /* ─── GALLERY GRID (removed) ─── */
+
+    /* diagonal split for hero: softer transition between black and photo */
+    .hero-r { position:relative; overflow:hidden; clip-path:polygon(12% 0,100% 0,100% 100%,12% 100%); }
+    .hero-vline { position:absolute; bottom:0; left:50%; width:1px; height:0; background:linear-gradient(180deg,transparent,var(--gold)); }
+
+    /* ─── SECTION UTILS ─── */
+    .sec-eye { font-size:.62rem; font-weight:400; letter-spacing:.5em; text-transform:uppercase; color:var(--gold); display:flex; align-items:center; gap:.9rem; margin-bottom:1.4rem; }
+    .sec-eye::before { content:''; display:block; width:28px; height:1px; background:var(--gold); }
+    .sec-h { font-family:'Cormorant Garamond',serif; font-size:clamp(2.4rem,4.5vw,5rem); font-weight:300; line-height:1.05; }
+    .sec-h em { font-style:italic; }
+
+    /* ─── SERVICES ─── */
+    #services { background:var(--bg2); padding:4rem 0 0; }
+    .srv-head { padding:0 6rem; display:grid; grid-template-columns:1fr 1fr; align-items:end; margin-bottom:4.5rem; gap:2rem; }
+    .srv-desc { font-size:.85rem; font-weight:200; line-height:1.9; color:var(--text-dim); max-width:340px; }
+
+    .srv-outer { overflow:hidden; position:relative; }
+    .srv-track { display:flex; will-change:transform; }
+
+    .srv-panel { min-width:84vw; min-height:72vh; margin-right:3px; display:grid; grid-template-columns:1fr 1fr; flex-shrink:0; }
+
+    .srv-vis { position:relative; overflow:hidden; }
+    .srv-vbg { position:absolute; inset:0; }
+    .sb1 { background:radial-gradient(ellipse 65% 75% at 50% 40%,rgba(191,162,120,.16) 0%,transparent 60%),linear-gradient(135deg,#120F0C,#1E1812); }
+    .sb2 { background:radial-gradient(ellipse 50% 65% at 70% 30%,rgba(140,200,175,.13) 0%,transparent 50%),radial-gradient(ellipse 55% 40% at 20% 80%,rgba(191,162,120,.08) 0%,transparent 50%),linear-gradient(135deg,#0D0F0E,#151B17); }
+    .sb3 { background:radial-gradient(ellipse 75% 50% at 30% 50%,rgba(191,162,120,.2) 0%,transparent 60%),linear-gradient(135deg,#141210,#1E190F); }
+    .sb4 { background:radial-gradient(ellipse 55% 75% at 60% 35%,rgba(100,180,220,.09) 0%,transparent 55%),radial-gradient(ellipse 40% 40% at 35% 70%,rgba(191,162,120,.1) 0%,transparent 50%),linear-gradient(135deg,#0B0D10,#121620); }
+
+    .srv-num { position:absolute; top:2.5rem; left:2.5rem; font-family:'Cormorant Garamond',serif; font-size:5.5rem; font-weight:300; color:rgba(191,162,120,.09); line-height:1; pointer-events:none; }
+    .srv-icon { position:absolute; bottom:2.5rem; right:2.5rem; width:72px; height:72px; border:1px solid var(--border); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.4rem; transition:border-color .4s, transform .4s; color:var(--light); }
+    .srv-icon svg{ width:28px;height:28px; display:block }
+    .srv-panel:hover .srv-icon { border-color:var(--gold); transform:rotate(15deg) scale(1.05); }
+
+    /* overlay navigation for srv carousel */
+    /* overlay nav removed; controls moved into text column */
+
+    /* per-panel controls (bottom-right on photo) */
+    /* per-panel image controls removed */
+    .text-controls{ position:absolute; bottom:2.6rem; right:3.2rem; display:flex; gap:.6rem; z-index:55 }
+    .text-controls button{ width:48px;height:48px;border-radius:50%; background:rgba(255,255,255,0.04); color:var(--light); border:1px solid rgba(191,162,120,.22); font-size:1.2rem; cursor:pointer; transition:all .3s; }
+    .text-controls button:hover{ background:var(--gold); color:var(--bg); border-color:var(--gold) }
+    .text-controls button.disabled{ opacity:.22; pointer-events:none }
+
+    .srv-body { padding:3.5rem; display:flex; flex-direction:column; justify-content:center; background:var(--bg); border-left:1px solid var(--border); position:relative; }
+    .srv-cat { font-size:.6rem; font-weight:200; letter-spacing:.42em; text-transform:uppercase; color:var(--gold); margin-bottom:1.4rem; }
+    .srv-name { font-family:'Cormorant Garamond',serif; font-size:clamp(1.9rem,3vw,3.2rem); font-weight:300; line-height:1.1; margin-bottom:1.4rem; }
+    .srv-txt { font-size:.82rem; font-weight:200; line-height:1.95; color:var(--text-dim); margin-bottom:2.2rem; }
+    .srv-list { list-style:none; display:flex; flex-direction:column; gap:.65rem; margin-bottom:2.4rem; }
+    .srv-list li { font-size:.78rem; font-weight:300; color:var(--text-dim); display:flex; align-items:center; gap:.7rem; }
+    .srv-list li::before { content:''; display:block; width:18px; height:1px; background:var(--gold); flex-shrink:0; }
+    .srv-a { font-size:.72rem; font-weight:400; letter-spacing:.17em; text-transform:uppercase; color:var(--gold); text-decoration:none; display:inline-flex; align-items:center; gap:.7rem; transition:gap .3s; }
+    .srv-a:hover { gap:1.2rem; }
+
+    .srv-foot { padding:2.5rem 6rem; display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border); }
+    .srv-count { font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:300; color:var(--text-dim); }
+    .srv-count s { color:var(--gold); font-style:normal; }
+    .srv-btns { display:flex; gap:.8rem; }
+    .srv-btn { width:48px; height:48px; border:1px solid var(--border); background:transparent; color:var(--text-dim); font-size:1.1rem; cursor:none; display:flex; align-items:center; justify-content:center; transition:all .3s; font-family:'Jost',sans-serif; }
+    .srv-btn:hover { border-color:var(--gold); color:var(--gold); background:rgba(191,162,120,.05); }
+
+    /* ─── TECHNOLOGY ─── */
+    #technology { background:var(--light); padding:10rem 6rem; color:var(--dark-text); }
+    .tech-head { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:end; margin-bottom:6rem; }
+    .tech-head .sec-eye { color:var(--gold-d); }
+    .tech-head .sec-eye::before { background:var(--gold-d); }
+    .tech-desc-p { font-size:.85rem; font-weight:300; line-height:1.9; color:rgba(0, 0, 0, 1); max-width:380px; }
+
+    .tech-grid { display:grid; grid-template-columns:1.25fr .75fr; grid-template-rows:auto auto; gap:2px; }
+    .tc { background:#EDE7DC; padding:3.8rem; position:relative; overflow:hidden; transition:background .4s; }
+    .tc:hover { background:#E6DDD0; }
+    .tc-main { grid-row:1/3; background:var(--bg); color:var(--text); }
+    .tc-main:hover { background:var(--bg2); }
+
+    .tc-glow { position:absolute; border-radius:50%; filter:blur(60px); opacity:0; transition:opacity .5s; pointer-events:none; }
+    .tc:hover .tc-glow { opacity:1; }
+    .tc-main .tc-glow { width:260px; height:260px; background:radial-gradient(circle,rgba(191,162,120,.18),transparent); top:-60px; right:-60px; }
+
+    .tc-logo { font-family:'Cormorant Garamond',serif; font-size:2.8rem; font-weight:300; letter-spacing:.04em; margin-bottom:.9rem; line-height:1.1; }
+    .tc-main .tc-logo { color:var(--gold-l); }
+    .tc:not(.tc-main) .tc-logo { color:var(--gold-d); }
+
+    .tc-badge { display:inline-block; font-size:.58rem; font-weight:400; letter-spacing:.32em; text-transform:uppercase; padding:.3rem .85rem; border:1px solid var(--border); color:var(--gold); margin-bottom:2rem; }
+    .tc:not(.tc-main) .tc-badge { border-color:rgba(138,114,80,.28); color:var(--gold-d); }
+
+    .tc-p { font-size:.82rem; font-weight:200; line-height:1.95; margin-bottom:2rem; }
+    .tc-main .tc-p { color:var(--text-dim); }
+    .tc:not(.tc-main) .tc-p { color:rgba(0, 0, 0, 1); }
+    /* increase contrast for technology descriptions */
+    
+    .tc-p { color:rgba(30,26,22,.78); }
+
+    .tc-ul { list-style:none; display:flex; flex-direction:column; gap:.55rem; }
+    .tc-ul li { font-size:.76rem; font-weight:300; display:flex; align-items:center; gap:.7rem; }
+    .tc-main .tc-ul li { color:var(--text-dim); }
+    .tc:not(.tc-main) .tc-ul li { color:rgba(30,26,22,.82); }
+    .tc-ul li::before { content:''; display:block; width:15px; height:1px; background:var(--gold); flex-shrink:0; }
+    .tc:not(.tc-main) .tc-ul li::before { background:var(--gold-d); }
+
+    /* ─── PROCESS ─── */
+    #process { background:var(--bg); padding:10rem 6rem; }
+    .proc-head { text-align:center; margin-bottom:8rem; }
+    .proc-head .sec-eye { justify-content:center; }
+    .proc-head .sec-eye::before { display:none; }
+
+    .tl { position:relative; max-width:780px; margin:0 auto; }
+    .tl::before { content:''; position:absolute; left:2.1rem; top:0; bottom:0; width:1px; background:linear-gradient(180deg,var(--gold),rgba(191,162,120,.08)); }
+
+    .tl-item { display:grid; grid-template-columns:5rem 1fr; gap:2rem; margin-bottom:4.5rem; opacity:0; transform:translateX(-28px); }
+    .tl-item:last-child { margin-bottom:0; }
+
+    .tl-dot { position:relative; display:flex; align-items:flex-start; padding-top:.15rem; }
+    .tl-dot::before { content:''; width:9px; height:9px; border:2px solid var(--gold); border-radius:50%; background:var(--bg); position:absolute; left:1.66rem; top:.35rem; z-index:1; }
+
+    .tl-num { font-family:'Cormorant Garamond',serif; font-size:2.8rem; font-weight:300; color:rgba(191,162,120,.12); line-height:1; padding-left:.4rem; }
+    .tl-h { font-family:'Cormorant Garamond',serif; font-size:1.9rem; font-weight:400; margin-bottom:.7rem; }
+    .tl-p { font-size:.82rem; font-weight:200; line-height:1.9; color:var(--text-dim); }
+
+    /* ─── ACCORDION ─── */
+    #info { background:var(--bg2); padding:10rem 6rem; }
+    .info-wrap { display:grid; grid-template-columns:1fr 1.6fr; gap:8rem; align-items:start; }
+    .info-side .sec-h { margin-bottom:2rem; }
+    .info-note { font-size:.82rem; font-weight:200; line-height:1.9; color:var(--text-dim); margin-top:1.5rem; }
+
+    .acc { display:flex; flex-direction:column; }
+    .acc-item { border-top:1px solid var(--border); }
+    .acc-item:last-child { border-bottom:1px solid var(--border); }
+    .acc-hd { padding:1.4rem 0; display:flex; align-items:center; justify-content:space-between; cursor:none; transition:color .3s; }
+    .acc-hd:hover { color:var(--gold); }
+    .acc-title { font-size:.86rem; font-weight:300; letter-spacing:.04em; }
+    .acc-ico { width:22px; height:22px; position:relative; flex-shrink:0; }
+    .acc-ico::before,.acc-ico::after { content:''; position:absolute; background:currentColor; transition:transform .3s,opacity .3s; }
+    .acc-ico::before { width:13px; height:1px; top:50%; left:50%; transform:translate(-50%,-50%); }
+    .acc-ico::after  { width:1px; height:13px; top:50%; left:50%; transform:translate(-50%,-50%); }
+    .acc-item.open .acc-ico::after { transform:translate(-50%,-50%) rotate(90deg); opacity:0; }
+    .acc-bd { max-height:0; overflow:hidden; transition:max-height .45s ease; }
+    .acc-bd-in { padding:0 0 1.5rem; font-size:.8rem; font-weight:200; line-height:2; color:var(--text-dim); }
+    .acc-bd-in b { color:var(--gold); font-weight:400; }
+    .acc-item.open .acc-bd { max-height:360px; }
+
+    /* ─── CONTACT ─── */
+    #contact { background:var(--light); padding:10rem 6rem; color:var(--dark-text); }
+    .con-head { margin-bottom:5rem; }
+    .con-head .sec-eye { color:var(--gold-d); }
+    .con-head .sec-eye::before { background:var(--gold-d); }
+    .con-head .sec-h { color:var(--dark-text); }
+    .con-head .sec-h em { color:var(--gold-d); }
+
+    .con-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+    .con-card { background:#EDE7DC; padding:4rem; }
+    .con-map { overflow:hidden; min-height:460px; position:relative; }
+    .con-map iframe { width:100%; height:100%; position:absolute; inset:0; border:0; filter:grayscale(.25) sepia(.08); }
+
+    .con-title { font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:300; margin-bottom:2.8rem; color:var(--dark-text); }
+    .con-row { display:flex; flex-direction:column; gap:.3rem; margin-bottom:2rem; }
+    .con-lbl { font-size:.58rem; font-weight:400; letter-spacing:.42em; text-transform:uppercase; color:var(--gold-d); }
+    .con-val { font-size:.95rem; font-weight:300; color:var(--dark-text); line-height:1.55; }
+    .con-val a { color:inherit; text-decoration:none; transition:color .3s; }
+    .con-val a:hover { color:var(--gold-d); }
+    .con-val small { opacity:.55; font-size:.8em; }
+
+    .btn-dark { display:inline-flex; align-items:center; gap:.7rem; font-size:.72rem; font-weight:400; letter-spacing:.18em; text-transform:uppercase; color:#fff; background:var(--dark-text); padding:.9rem 2rem; text-decoration:none; margin-top:2.2rem; transition:background .3s,transform .3s; }
+    .btn-dark:hover { background:var(--gold-d); transform:translateY(-1px); }
+
+    /* ─── PARKING ─── */
+    #parking { background:var(--bg); padding:5.5rem 6rem; display:flex; align-items:center; gap:4rem; border-top:1px solid var(--border); }
+    .pk-ico { width:72px; height:72px; border:1px solid var(--border); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1.6rem; }
+    .pk-title { font-family:'Cormorant Garamond',serif; font-size:1.7rem; font-weight:300; margin-bottom:1.4rem; }
+    .pk-items { display:flex; gap:4rem; }
+    .pk-lbl { font-size:.6rem; font-weight:200; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.3rem; }
+    .pk-val { font-size:.82rem; font-weight:300; color:var(--text-dim); }
+
+    /* ─── FOOTER ─── */
+    footer { background:var(--bg); padding:4.5rem 6rem 2.5rem; border-top:1px solid var(--border); }
+    .ft-top { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4rem; margin-bottom:4rem; }
+    .ft-brand { font-family:'Cormorant Garamond',serif; font-size:1.7rem; font-weight:300; letter-spacing:.18em; color:var(--text); margin-bottom:1rem; }
+    .ft-brand b { color:var(--gold); font-weight:400; }
+    .ft-tag { font-size:.78rem; font-weight:200; color:var(--text-dim); line-height:1.75; }
+    .ft-ct { font-size:.6rem; font-weight:400; letter-spacing:.32em; text-transform:uppercase; color:var(--gold); margin-bottom:1.4rem; }
+    .ft-ul { list-style:none; display:flex; flex-direction:column; gap:.65rem; }
+    .ft-ul a { font-size:.8rem; font-weight:200; color:var(--text-dim); text-decoration:none; transition:color .3s; }
+    .ft-ul a:hover { color:var(--gold); }
+    .ft-bot { display:flex; align-items:center; justify-content:space-between; padding-top:2rem; border-top:1px solid var(--border); }
+    .ft-c { font-size:.68rem; font-weight:200; color:rgba(122,116,108,.45); letter-spacing:.05em; }
+
+    /* ─── RESPONSIVE ─── */
+    @media(max-width:1100px){
+      nav,.nav.scrolled{padding-left:2.5rem;padding-right:2.5rem}
+      .nav-burger{display:flex}
+      #hero{grid-template-columns:1fr}
+      .hero-r{display:none}
+      .hero-l{padding:5rem 2.5rem 3rem}
+      .hero-eyebrow{display:none}
+      .hero-stats{flex-wrap:wrap;gap:2rem}
+      .srv-head{grid-template-columns:1fr;padding:0 2.5rem}
+      .srv-outer{overflow:hidden}
+      .srv-track{display:flex;gap:0}
+      .srv-panel{min-width:100%; width:100%; margin-right:0; grid-template-columns:1fr; min-height:auto}
+      .srv-vis{min-height:240px}
+      .srv-foot,.srv-head{padding-left:2.5rem;padding-right:2.5rem}
+      #technology{padding:6rem 2.5rem}
+      .tech-head{grid-template-columns:1fr}
+      .tech-grid{grid-template-columns:1fr}
+      .tc-main{grid-row:auto}
+      #process{padding:6rem 2.5rem}
+      #info{padding:6rem 2.5rem}
+      .info-wrap{grid-template-columns:1fr;gap:3rem}
+      #contact{padding:6rem 2.5rem}
+      .con-grid{grid-template-columns:1fr}
+      .con-map{min-height:300px}
+      #parking{padding:4rem 2.5rem;flex-direction:column;align-items:flex-start}
+      .pk-items{flex-direction:column;gap:1.5rem}
+      footer{padding:4rem 2.5rem 2rem}
+      .ft-top{grid-template-columns:1fr;gap:2.5rem}
+      #si{display:none}
+      .srv-end-cta{ padding:3rem 2.5rem !important; flex-direction:column; align-items:flex-start !important; }
+      .srv-end-cta > div:last-child{ flex-direction:column; align-items:flex-start; width:100%; }
+      .srv-end-cta .btn-gold,.srv-end-cta .btn-line{ width:100%; justify-content:center; text-align:center; }
+      .srv-body{ padding:2.1rem 2rem 2.2rem; border-left:0; }
+      .srv-body,.srv-panel{ min-width:0; }
+      .srv-name,.srv-txt,.srv-list,.srv-a{ min-width:0; max-width:100%; }
+      .srv-txt{overflow-wrap:anywhere; word-break:normal;}
+      .srv-name{font-size:clamp(1.8rem,7vw,2.5rem)}
+      .srv-txt{font-size:.92rem; line-height:1.8}
+      .srv-list{margin-bottom:1.6rem}
+      .text-controls{position:static; margin-top:1.4rem; right:auto; bottom:auto; justify-content:flex-start}
+      .text-controls button{width:44px; height:44px}
+    }
+
+    /* ─── MOBILE NAV OVERLAY ─── */
+    .nav-mobile {
+      display:none; position:fixed; inset:0; background:rgba(7,7,7,.97);
+      z-index:195; flex-direction:column; align-items:center; justify-content:center;
+      gap:2.5rem; backdrop-filter:blur(16px);
+    }
+    .nav-mobile.open { display:flex; }
+    .nav-mobile a { font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:300;
+      letter-spacing:.08em; color:var(--text); text-decoration:none; transition:color .3s; }
+    .nav-mobile a:hover { color:var(--gold); }
+    .nav-mobile .nm-cta { font-family:'Jost',sans-serif; font-size:.75rem; font-weight:400;
+      letter-spacing:.2em; text-transform:uppercase; color:var(--bg); background:var(--gold);
+      padding:.9rem 2.2rem; margin-top:1rem; }
+    .nav-mobile .nm-cta:hover { background:var(--gold-l); color:var(--bg); }
+    /* hamburger open state */
+    .nav-burger.open span:nth-child(1){ transform:translateY(6px) rotate(45deg); }
+    .nav-burger.open span:nth-child(2){ opacity:0; }
+    .nav-burger.open span:nth-child(3){ transform:translateY(-6px) rotate(-45deg); }
+
+    /* Disable custom cursor on touch / coarse pointer devices */
+    @media (pointer:coarse), (hover: none) {
+      body { cursor: auto; }
+      #cur, #cur-ring { display: none !important; }
+      .si-dot, .srv-btn, .acc-hd, a, button, .nav-burger { cursor: pointer !important; }
+      .hero-photos { left:4%; bottom:5%; grid-template-columns:repeat(3,1fr); gap:.5rem }
+      .hero-photos img { width:100%; height:80px }
+    }
+
+    /* ─── INIT INVISIBLE ─── */
+    .hero-eyebrow,.hero-h1,.hero-p,.cta-row,.hero-stats { opacity:0; }
+  </style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">ROSALINE</div>
+  <div class="ld-bar" id="ld-bar"></div>
+  <div class="ld-sub">Ateliér · Zlín · Pokročilá péče o pleť</div>
+</div>
+
+<!-- PROGRESS -->
+<div id="prog"></div>
+
+<!-- SECTION INDICATOR -->
+<div id="si">
+  <div class="si-dot on"  data-s="hero"></div>
+  <div class="si-dot"     data-s="services"></div>
+  <div class="si-dot"     data-s="technology"></div>
+  <div class="si-dot"     data-s="process"></div>
+  <div class="si-dot"     data-s="info"></div>
+  <div class="si-dot"     data-s="contact"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <div class="toast-dot"></div>
+  <div class="toast-txt"><b>Rezervace potvrzena</b> do 24 hodin</div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">ATELIÉR <b>ROSALINE</b></a>
+  <div class="nav-burger" id="burger"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="nav-mobile" id="nav-mobile">
+  <a href="#services"    class="nm-link" onclick="closeMobileNav()">Ošetření</a>
+  <a href="#technology"  class="nm-link" onclick="closeMobileNav()">Technologie</a>
+  <a href="#process"     class="nm-link" onclick="closeMobileNav()">Proces</a>
+  <a href="#info"        class="nm-link" onclick="closeMobileNav()">Info</a>
+  <a href="#contact"     class="nm-link" onclick="closeMobileNav()">Kontakt</a>
+  <a href="tel:+420778079008" class="nm-cta nm-link">Rezervovat</a>
+</div>
+
+<!-- ════════════════════════════════ HERO ════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-l">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Ateliér Rosaline Zlín</div>
+      <div class="hero-slogan"><span class="s1">Vaše péče</span> <span class="ssep">—</span> <span class="s2">naše starost</span></div>
+      <div class="hero-tagline-left">Luxusní dermatologické studio ve Zlíně — věda a péče spojené pro dlouhodobé výsledky.</div>
+
+      <p class="hero-p">
+        <b>Moderní dermatologické studio</b> ve Zlíně. Kombinujeme špičkové
+        technologie s individuálním přístupem pro výsledky, které jsou
+        skutečně viditelné.
+      </p>
+
+      <div class="hero-footer">
+        <div class="hero-stats">
+          <div>
+            <span class="h-stat-n">10%</span>
+            <span class="h-stat-l">Studentská sleva</span>
+          </div>
+          <div>
+            <span class="h-stat-n">24h</span>
+            <span class="h-stat-l">Potvrzení rezervace</span>
+          </div>
+          <div>
+            <span class="h-stat-n">2+</span>
+            <span class="h-stat-l">Prémiové technologie</span>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <a href="tel:+420778079008" class="btn-gold">
+            <span>Rezervovat termín</span><span>→</span>
+          </a>
+          <a href="#services" class="btn-line">Prohlédnout ošetření</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-r">
+    <div class="hero-vis">
+      <img src="images/1.jpg" alt="Ateliér Rosaline" class="hero-main">
+      <div class="h-orb h-orb-1"></div>
+      <div class="h-orb h-orb-2"></div>
+      <div class="h-orb h-orb-3"></div>
+      <div class="h-grid"></div>
+      <div class="hero-scan"></div>
+      <!-- brand moved to left side to keep text on black area -->
+    </div>
+
+    <div class="hero-ring-wrap">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <defs>
+          <path id="cp" d="M65,65 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/>
+        </defs>
+        <text fill="var(--gold)" font-size="10.5" font-family="Jost,sans-serif" letter-spacing="3.4">
+          <textPath href="#cp">POKROČILÁ PÉČE · MODERNÍ TECHNOLOGIE · ZLÍN ·</textPath>
+        </text>
+      </svg>
+    </div>
+
+    <div class="hero-vline" id="hvline"></div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════ SERVICES ════════════════════════════ -->
+ 
+<!-- ════════════════════════════════ GALLERY ═════════════════════════════ -->
+
+<section id="services">
+  <div class="srv-head">
+    <div>
+      <div class="sec-eye">Naše ošetření</div>
+      <h2 class="sec-h">Co pro vás<br><em style="color:var(--gold-l)">dokážeme</em></h2>
+    </div>
+    <p class="srv-desc">
+      Každé ošetření přizpůsobeno vašim individuálním potřebám.
+      Používáme pouze certifikované technologie a prémiové dermokosmetické přípravky.
+    </p>
+  </div>
+
+  <div class="srv-outer" id="srv-outer">
+    <div class="srv-track" id="srv-track">
+
+      <div class="srv-panel">
+        <div class="srv-vis">
+          <div class="srv-vbg sb1"></div>
+          <img src="images/4.jpg" class="srv-img" alt="Laserová ošetření">
+          <div class="srv-num">01</div>
+            <div class="srv-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M13 2L3 14h7l-1 8L21 10h-7l-1-8z" fill="currentColor"/></svg></div>
+            <!-- image controls removed (moved to text column) -->
+        </div>
+        <div class="srv-body">
+          <div class="srv-cat">Technologie</div>
+          <h3 class="srv-name">Laserová<br>ošetření</h3>
+          <p class="srv-txt">Profesionální laserová ošetření pro viditelné výsledky. Cílíme na konkrétní problémy pleti s maximální přesností a minimální dobou regenerace.</p>
+          <ul class="srv-list">
+            <li>Omlazení pleti laserem</li>
+            <li>Odstranění pigmentových skvrn</li>
+            <li>Laserová epilace</li>
+            <li>Frakcionální laser</li>
+          </ul>
+          <a href="tel:+420778079008" class="srv-a">Sjednat konzultaci →</a>
+          <div class="text-controls">
+            <button class="text-prev" aria-label="Předchozí">‹</button>
+            <button class="text-next" aria-label="Další">›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="srv-panel">
+        <div class="srv-vis">
+          <div class="srv-vbg sb2"></div>
+          <img src="images/5.jpg" class="srv-img" alt="Péče o pleť na míru">
+          <div class="srv-num">02</div>
+            <div class="srv-icon">✦</div>
+            <!-- image controls removed (moved to text column) -->
+        </div>
+        <div class="srv-body">
+          <div class="srv-cat">Individuální přístup</div>
+          <h3 class="srv-name">Péče o pleť<br>na míru</h3>
+          <p class="srv-txt">Každá pleť je jedinečná. Ošetření začíná důkladnou analýzou — vytvoříme plán péče přesně pro vás. Žádné univerzální řešení.</p>
+          <ul class="srv-list">
+            <li>Analýza stavu pleti</li>
+            <li>Hydratační a výživná ošetření</li>
+            <li>Anti-aging procedury</li>
+            <li>Čištění a peeling pleti</li>
+          </ul>
+          <a href="tel:+420778079008" class="srv-a">Sjednat konzultaci →</a>
+          <div class="text-controls">
+            <button class="text-prev" aria-label="Předchozí">‹</button>
+            <button class="text-next" aria-label="Další">›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="srv-panel">
+        <div class="srv-vis">
+          <div class="srv-vbg sb3"></div>
+          <img src="images/6.jpg" class="srv-img" alt="Dermokosmetika Matis Paris">
+          <div class="srv-num">03</div>
+            <div class="srv-icon">◈</div>
+            <!-- image controls removed (moved to text column) -->
+        </div>
+        <div class="srv-body">
+          <div class="srv-cat">Prémiová dermokosmetika</div>
+          <h3 class="srv-name">Dermokosmetika<br>Matis Paris</h3>
+          <p class="srv-txt">Francouzská prémiová dermokosmetika Matis Paris — vědecky ověřené formule pro viditelné výsledky. Dostupná přímo v ateliéru.</p>
+          <ul class="srv-list">
+            <li>Exkluzivní pařížské formule</li>
+            <li>Personalizované protokoly</li>
+            <li>Profesionální ošetření Matis</li>
+            <li>Domácí péče na míru</li>
+          </ul>
+          <a href="tel:+420778079008" class="srv-a">Zjistit více →</a>
+          <div class="text-controls">
+            <button class="text-prev" aria-label="Předchozí">‹</button>
+            <button class="text-next" aria-label="Další">›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="srv-panel">
+        <div class="srv-vis">
+          <div class="srv-vbg sb4"></div>
+          <img src="images/7.jpg" class="srv-img" alt="Technologie Lasocare">
+          <div class="srv-num">04</div>
+            <div class="srv-icon">◎</div>
+            <!-- image controls removed (moved to text column) -->
+        </div>
+        <div class="srv-body">
+          <div class="srv-cat">Inovace</div>
+          <h3 class="srv-name">Technologie<br>Lasocare</h3>
+          <p class="srv-txt">Lasocare — moderní přístup ke kráse. Kombinace světelné terapie a pokročilých ošetřovacích protokolů pro maximální efektivitu.</p>
+          <ul class="srv-list">
+            <li>Světelná terapie LED</li>
+            <li>Stimulace kolagenu</li>
+            <li>Komplexní omlazení</li>
+            <li>Rychlé viditelné výsledky</li>
+          </ul>
+          <a href="tel:+420778079008" class="srv-a">Sjednat konzultaci →</a>
+          <div class="text-controls">
+            <button class="text-prev" aria-label="Předchozí">‹</button>
+            <button class="text-next" aria-label="Další">›</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- overlay nav removed; controls moved into text column -->
+  </div>
+
+  <div class="srv-end-cta" style="padding:3.2rem 6rem; background:linear-gradient(180deg,rgba(0,0,0,.02),transparent); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:2rem;">
+    <div style="max-width:720px; color:var(--text-dim);">
+      <div class="sec-eye" style="color:var(--gold);">Připravíme plán</div>
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--text);margin-bottom:.6rem;">Komplexní řešení pro vaši pleť</h3>
+      <p style="font-size:.9rem;color:var(--text-dim);line-height:1.8;">Naše ošetření kombinují vědecké postupy a individuální přístup — společně dosáhneme viditelných a dlouhotrvajících výsledků.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <a href="tel:+420778079008" class="btn-gold">Rezervovat termín →</a>
+      <a href="#info" class="btn-line">Více informací</a>
+    </div>
+  </div>
+
+    <div class="srv-foot">
+    <div class="srv-count"><s id="srv-cur">01</s> / 04</div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════ TECHNOLOGY ══════════════════════════ -->
+<section id="technology">
+  <div class="tech-head">
+    <div>
+      <div class="sec-eye">Naše technologie</div>
+      <h2 class="sec-h" style="color:var(--dark-text)">Věda ve<br><em style="color:var(--gold-d)">službách krásy</em></h2>
+    </div>
+    <p class="tech-desc-p">
+      Investujeme do nejmodernějších technologií, aby každé ošetření
+      přineslo výsledky, které skutečně vidíte. Žádné kompromisy v kvalitě.
+    </p>
+  </div>
+
+  <div class="tech-grid">
+    <div class="tc tc-main">
+      <div class="tc-glow"></div>
+      <div class="tc-logo">Lasocare</div>
+      <div class="tc-badge">Primární technologie</div>
+      <p class="tc-p">Lasocare představuje nejmodernější přístup k laserové a světelné terapii. Přesně cílené energie pro maximální výsledky při minimální době léčby. Certifikovaná technologie pro profesionální použití.</p>
+      <ul class="tc-ul">
+        <li>Certifikovaná laserová technologie</li>
+        <li>Minimální vedlejší účinky</li>
+        <li>Viditelné výsledky od 1. ošetření</li>
+        <li>Individuálně nastavitelné parametry</li>
+        <li>Bezpečná pro všechny typy pleti</li>
+      </ul>
+    </div>
+
+    <div class="tc">
+      <div class="tc-glow" style="width:180px;height:180px;background:radial-gradient(circle,rgba(138,114,80,.1),transparent);bottom:-20px;right:-20px;"></div>
+      <div class="tc-logo">Matis Paris</div>
+      <div class="tc-badge">Prémiová dermokosmetika</div>
+      <p class="tc-p">Francouzský lídr v profesionální dermokosmetice. Vědecky ověřené formule s viditelnými výsledky.</p>
+      <ul class="tc-ul">
+        <li>Francouzské prémiové formule</li>
+        <li>Klinicky testovaná účinnost</li>
+        <li>Ošetření i domácí péče</li>
+      </ul>
+    </div>
+
+    <div class="tc" style="background:#E4DDD3;">
+      <div class="tc-logo" style="font-size:2rem;color:var(--gold-d);">Individuální<br>protokoly</div>
+      <div class="tc-badge" style="border-color:rgba(138,114,80,.28);color:var(--gold-d);">Náš přístup</div>
+      <p class="tc-p">Každý plán vytvořen pro konkrétního klienta na základě analýzy pleti a osobních cílů. Žádný plošný přístup.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════ PROCESS ═════════════════════════════ -->
+<section id="process">
+  <div class="proc-head">
+    <div class="sec-eye">Jak to probíhá</div>
+    <h2 class="sec-h">Vaše cesta k <em style="color:var(--gold-l)">výsledkům</em></h2>
+  </div>
+
+  <div class="tl">
+    <div class="tl-item" id="tl1">
+      <div class="tl-dot"><div class="tl-num">01</div></div>
+      <div>
+        <h3 class="tl-h">Konzultace</h3>
+        <p class="tl-p">Vše začíná důkladnou analýzou stavu vaší pleti. Probereme vaše cíle, historii péče a případné kontraindikace. Konzultace je základ pro skutečně individuální přístup.</p>
+      </div>
+    </div>
+    <div class="tl-item" id="tl2">
+      <div class="tl-dot"><div class="tl-num">02</div></div>
+      <div>
+        <h3 class="tl-h">Individuální plán</h3>
+        <p class="tl-p">Na základě konzultace připravíme plán ošetření šitý přímo pro vás. Navrhujeme kombinaci technologií a produktů pro nejlepší možný výsledek v co nejkratším čase.</p>
+      </div>
+    </div>
+    <div class="tl-item" id="tl3">
+      <div class="tl-dot"><div class="tl-num">03</div></div>
+      <div>
+        <h3 class="tl-h">Ošetření</h3>
+        <p class="tl-p">Profesionální ošetření v příjemném prostředí ateliéru. Používáme pouze certifikované technologie a prémiové přípravky. Váš komfort a bezpečnost jsou na prvním místě.</p>
+      </div>
+    </div>
+    <div class="tl-item" id="tl4">
+      <div class="tl-dot"><div class="tl-num">04</div></div>
+      <div>
+        <h3 class="tl-h">Viditelné výsledky</h3>
+        <p class="tl-p">Sledujeme pokrok a upravujeme plán dle vašich potřeb. Cílem jsou trvalé, viditelné výsledky — nikoli krátkodobý efekt. Jste naším partnerem, ne jen klientem.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════ INFO ACCORDION ══════════════════════ -->
+<section id="info">
+  <div class="info-wrap">
+    <div class="info-side">
+      <div class="sec-eye">Důležité informace</div>
+      <h2 class="sec-h">Vše,<br>co potřebujete<br><em style="color:var(--gold-l)">vědět</em></h2>
+      <p class="info-note">Transparentnost je pro nás zásadní. Zde najdete vše o rezervacích, platbách a podmínkách spolupráce.</p>
+    </div>
+
+    <div class="acc" id="acc">
+      <div class="acc-item">
+        <div class="acc-hd"><span class="acc-title">Storno podmínky</span><div class="acc-ico"></div></div>
+        <div class="acc-bd"><div class="acc-bd-in">
+          Vaši rezervaci si ceníme. Pokud potřebujete zrušit termín, prosím informujte nás co nejdříve.<br><br>
+          <b>Zrušení více než 24 hodin předem:</b> bez poplatku<br>
+          <b>Zrušení méně než 24 hodin předem:</b> 50 % ceny ošetření<br>
+          <b>Zrušení v den ošetření / nedostavení se:</b> 100 % ceny ošetření<br><br>
+          V případě vážných zdravotních důvodů nebo mimořádných okolností podmínky individuálně posoudíme.
+        </div></div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-hd"><span class="acc-title">Způsoby platby</span><div class="acc-ico"></div></div>
+        <div class="acc-bd"><div class="acc-bd-in">
+          Akceptujeme následující způsoby platby:<br><br>
+          <b>Hotovost</b> — přímo v ateliéru<br>
+          <b>QR kód / bankovní převod</b> — na místě nebo předem<br><br>
+          Platbu kartou aktuálně nepodporujeme. Faktura je dostupná na vyžádání.
+        </div></div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-hd"><span class="acc-title">Balíčky ošetření</span><div class="acc-ico"></div></div>
+        <div class="acc-bd"><div class="acc-bd-in">
+          Nabízíme zvýhodněné balíčky pro pravidelné klienty. Balíčky jsou vždy sestavovány individuálně dle vašich potřeb.<br><br>
+          <b>Výhody balíčků:</b><br>
+          — Lepší cena oproti jednotlivým ošetřením<br>
+          — Komplexní plán péče na míru<br>
+          — Přednostní rezervace termínů<br><br>
+          Kontaktujte nás pro sestavení osobního balíčku.
+        </div></div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-hd"><span class="acc-title">Reklamace a garancia</span><div class="acc-ico"></div></div>
+        <div class="acc-bd"><div class="acc-bd-in">
+          Vaše spokojenost je naší prioritou. Pokud nejste spokojeni s výsledkem ošetření, kontaktujte nás do 14 dnů.<br><br>
+          Reklamace posoudíme individuálně a navrhneme řešení — opakování ošetření nebo jiná náprava. Naším cílem je vždy najít řešení, které vám vyhovuje.
+        </div></div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-hd"><span class="acc-title">Studentská sleva 10 %</span><div class="acc-ico"></div></div>
+        <div class="acc-bd"><div class="acc-bd-in">
+          Studentům nabízíme <b>10% slevu</b> na všechna ošetření.<br><br>
+          <b>Podmínky:</b><br>
+          — Platný studentský průkaz (ISIC nebo školní průkaz)<br>
+          — Sleva platí pro denní studium<br>
+          — Kombinovatelná s balíčky ošetření<br><br>
+          Průkaz prosím přineste s sebou na první ošetření.
+        </div></div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-hd"><span class="acc-title">Potvrzení rezervace</span><div class="acc-ico"></div></div>
+        <div class="acc-bd"><div class="acc-bd-in">
+          Každou rezervaci potvrzujeme do <b>24 hodin</b> od jejího přijetí. Potvrzení obdržíte telefonicky nebo SMS.<br><br>
+          Pro rezervaci nás kontaktujte:<br>
+          <b>Telefon:</b> +420 778 079 008<br>
+          Provozní dobu naleznete na aktuálním profilu nebo nás kontaktujte přímo.
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════ CONTACT ═════════════════════════════ -->
+<section id="contact">
+  <div class="con-head">
+    <div class="sec-eye">Kontakt &amp; Lokace</div>
+    <h2 class="sec-h">Navštivte nás<br>ve <em>Zlíně</em></h2>
+  </div>
+
+  <div class="con-grid">
+    <div class="con-card">
+      <h3 class="con-title">Ateliér Rosaline Zlín</h3>
+      <div class="con-row">
+        <span class="con-lbl">Adresa</span>
+        <span class="con-val">
+          Nám. T. G. Masaryka 1280<br>
+          Zlín, 760 01<br>
+          <small>podlaží · dveře 208a</small>
+        </span>
+      </div>
+      <div class="con-row">
+        <span class="con-lbl">Telefon</span>
+        <span class="con-val"><a href="tel:+420778079008">+420 778 079 008</a></span>
+      </div>
+      <div class="con-row">
+        <span class="con-lbl">Rezervace potvrzena</span>
+        <span class="con-val">Do 24 hodin od přijetí</span>
+      </div>
+      <div class="con-row">
+        <span class="con-lbl">Způsoby platby</span>
+        <span class="con-val">Hotovost · QR kód</span>
+      </div>
+      <a href="tel:+420778079008" class="btn-dark">Zavolat a rezervovat →</a>
+    </div>
+
+    <div class="con-map">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2596.3820458!2d17.6601!3d49.2236!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4713f5b1a7272f2b%3A0x400af0f6614928b0!2sN%C3%A1m%C4%9Bst%C3%AD%20T.%20G.%20Masaryka%2C%20Zl%C3%ADn!5e0!3m2!1scs!2scz!4v1700000000000!5m2!1scs!2scz"
+        allowfullscreen="" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Mapa – Ateliér Rosaline Zlín">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════ PARKING ═════════════════════════════ -->
+<section id="parking">
+  <div class="pk-ico">🚗</div>
+  <div>
+    <h3 class="pk-title">Parkování</h3>
+    <div class="pk-items">
+      <div>
+        <span class="pk-lbl">Zdarma do</span>
+        <span class="pk-val">15:30 hod.</span>
+      </div>
+      <div>
+        <span class="pk-lbl">Vstup</span>
+        <span class="pk-val">Zazvonit u závory</span>
+      </div>
+      <div>
+        <span class="pk-lbl">Sobota</span>
+        <span class="pk-val">Parkování není k dispozici</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════ FOOTER ══════════════════════════════ -->
+<footer>
+  <div class="ft-top">
+    <div>
+      <div class="ft-brand">ATELIÉR <b>ROSALINE</b></div>
+      <p class="ft-tag">Viditelné výsledky. Individuální péče.<br>Moderní technologie. Zlín.</p>
+    </div>
+    <div>
+      <div class="ft-ct">Navigace</div>
+      <ul class="ft-ul">
+        <li><a href="#services">Ošetření</a></li>
+        <li><a href="#technology">Technologie</a></li>
+        <li><a href="#process">Jak to probíhá</a></li>
+        <li><a href="#info">Důležité informace</a></li>
+        <li><a href="#contact">Kontakt</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-ct">Kontakt</div>
+      <ul class="ft-ul">
+        <li><a href="tel:+420778079008">+420 778 079 008</a></li>
+        <li><a href="#contact">Nám. T. G. Masaryka 1280</a></li>
+        <li><a href="#contact">Zlín, 760 01</a></li>
+        <li><a href="#contact">dveře 208a</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <span class="ft-c">© 2025 Ateliér Rosaline Zlín. Všechna práva vyhrazena.</span>
+    <span class="ft-c">Pokročilá péče o pleť · Zlín</span>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════ JS ══════════════════════════════════ -->
+<script>
+/* ─── CURSOR ─── */
+const cur = document.getElementById('cur');
+const cring = document.getElementById('cur-ring');
+const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints;
+if (isTouch) {
+  if (cur) cur.style.display = 'none';
+  if (cring) cring.style.display = 'none';
+  document.body.style.cursor = 'auto';
+} else {
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (cur) { cur.style.left = mx + 'px'; cur.style.top = my + 'px'; }
+  });
+  (function tick() {
+    rx += (mx - rx) * .11; ry += (my - ry) * .11;
+    if (cring) { cring.style.left = rx + 'px'; cring.style.top = ry + 'px'; }
+    requestAnimationFrame(tick);
+  })();
+
+  document.querySelectorAll('a,button,.acc-hd,.si-dot').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      if (cur) { cur.style.width = '14px'; cur.style.height = '14px'; }
+      if (cring) { cring.style.width = '52px'; cring.style.height = '52px'; cring.style.borderColor = 'rgba(191,162,120,.75)'; }
+    });
+    el.addEventListener('mouseleave', () => {
+      if (cur) { cur.style.width = '7px'; cur.style.height = '7px'; }
+      if (cring) { cring.style.width = '34px'; cring.style.height = '34px'; cring.style.borderColor = 'rgba(191,162,120,.45)'; }
+    });
+  });
+}
+
+/* ─── LOADER ─── */
+const loader = document.getElementById('loader');
+gsap.timeline()
+  .to('.ld-logo',  { opacity:1, duration:.75, ease:'power2.out', delay:.3 })
+  .to('#ld-bar',   { width:'180px', duration:.8, ease:'power2.inOut' })
+  .to('.ld-sub',   { opacity:1, duration:.5, ease:'power2.out' })
+  .to(loader,      { opacity:0, duration:.85, delay:.55, ease:'power2.inOut',
+      onComplete: () => { loader.style.display='none'; boot(); } });
+
+/* ─── BOOT ANIMATIONS ─── */
+function boot() {
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* hero */
+  gsap.to('.hero-line-in', { y:0, duration:1.05, ease:'power4.out', stagger:.1, delay:.1 });
+  gsap.to('.hero-eyebrow', { opacity:1, y:0, duration:.8, delay:.3, ease:'power2.out' });
+  gsap.to('.hero-p',       { opacity:1, y:0, duration:.8, delay:.75, ease:'power2.out' });
+  gsap.to('.cta-row',      { opacity:1, y:0, duration:.8, delay:.95, ease:'power2.out' });
+  gsap.to('.hero-stats',   { opacity:1, y:0, duration:.8, delay:1.15, ease:'power2.out' });
+  gsap.to('#hvline',       { height:'90px', duration:1.2, delay:1.3, ease:'power2.out' });
+
+  /* services header */
+  gsap.fromTo('.srv-head > *', { opacity:0, y:36 },
+    { opacity:1, y:0, duration:.9, stagger:.18, ease:'power2.out',
+      scrollTrigger:{ trigger:'#services', start:'top 80%' } });
+
+  /* tech cards */
+  gsap.fromTo('.tc', { opacity:0, y:38 },
+    { opacity:1, y:0, duration:.9, stagger:.14, ease:'power2.out',
+      scrollTrigger:{ trigger:'#technology', start:'top 72%' } });
+
+  /* timeline */
+  ['#tl1','#tl2','#tl3','#tl4'].forEach((id,i) => {
+    gsap.to(id, { opacity:1, x:0, duration:.85, ease:'power2.out', delay:i*.14,
+      scrollTrigger:{ trigger:id, start:'top 82%' } });
+  });
+
+  /* info */
+  gsap.fromTo('.info-side > *', { opacity:0, x:-28 },
+    { opacity:1, x:0, stagger:.14, duration:.8, ease:'power2.out',
+      scrollTrigger:{ trigger:'#info', start:'top 72%' } });
+  gsap.fromTo('.acc-item', { opacity:0, y:18 },
+    { opacity:1, y:0, stagger:.08, duration:.6, ease:'power2.out',
+      scrollTrigger:{ trigger:'.acc', start:'top 82%' } });
+
+  /* contact */
+  gsap.fromTo('.con-card,.con-map', { opacity:0, y:28 },
+    { opacity:1, y:0, stagger:.2, duration:.8, ease:'power2.out',
+      scrollTrigger:{ trigger:'#contact', start:'top 77%' } });
+
+  /* parking */
+  gsap.fromTo('#parking > *', { opacity:0, y:18 },
+    { opacity:1, y:0, stagger:.12, duration:.7, ease:'power2.out',
+      scrollTrigger:{ trigger:'#parking', start:'top 88%' } });
+
+  /* toast */
+  setTimeout(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('on');
+    setTimeout(() => t.classList.remove('on'), 4500);
+  }, 2200);
+}
+
+/* ─── SCROLL EFFECTS ─── */
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (!ticking) { requestAnimationFrame(updateScroll); ticking = true; }
+});
+
+function updateScroll() {
+  ticking = false;
+  const sy = window.scrollY;
+  const tot = document.body.scrollHeight - window.innerHeight;
+
+  /* progress */
+  document.getElementById('prog').style.width = (sy / tot * 100) + '%';
+
+  /* nav */
+  document.getElementById('nav').classList.toggle('scrolled', sy > 50);
+
+  /* section indicator */
+  const si = document.getElementById('si');
+  si.classList.toggle('vis', sy > 180);
+
+  const ids = ['hero','services','technology','process','info','contact'];
+  const dots = document.querySelectorAll('.si-dot');
+  ids.forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top <= window.innerHeight/2 && r.bottom >= window.innerHeight/2) {
+      dots.forEach(d => d.classList.remove('on'));
+      dots[i].classList.add('on');
+    }
+  });
+
+  /* disable hero parallax (keep hero content fixed to avoid extra shifting) */
+  const hl = document.querySelector('.hero-l');
+  const hr = document.querySelector('.hero-r');
+  if (hl) hl.style.transform = 'translateY(0)';
+  if (hr) hr.style.transform = 'translateY(0)';
+}
+
+/* ─── SECTION INDICATOR CLICK ─── */
+document.querySelectorAll('.si-dot').forEach((dot,i) => {
+  const ids = ['hero','services','technology','process','info','contact'];
+  dot.addEventListener('click', () => {
+    document.getElementById(ids[i])?.scrollIntoView({ behavior:'smooth' });
+  });
+});
+
+/* ─── SERVICES HORIZONTAL SCROLL ─── */
+let srvIdx = 0;
+const srvTrack = document.getElementById('srv-track');
+const srvCur = document.getElementById('srv-cur');
+let srvPanels = srvTrack ? Array.from(srvTrack.querySelectorAll('.srv-panel')) : [];
+let srvTotal = srvPanels.length || 0;
+// Drag-to-scroll (pointer) for srv-track
+let isPointerDown = false;
+let pointerStartX = 0;
+let trackStartX = 0;
+let currentDragX = 0;
+
+function setTrackX(x){ gsap.set(srvTrack, { x:x }); }
+
+srvTrack.addEventListener('pointerdown', (e)=>{
+  if (e.target.closest('button, a, input, select, textarea, label')) return;
+  isPointerDown = true; srvTrack.setPointerCapture(e.pointerId);
+  pointerStartX = e.clientX; // initial pointer
+  // read current transform x (from gsap) via getBoundingClientRect difference
+  const panel = srvTrack.querySelector('.srv-panel');
+  const pw = panel ? panel.offsetWidth + 3 : window.innerWidth * .84;
+  trackStartX = -srvIdx * pw;
+  currentDragX = trackStartX;
+  srvTrack.style.cursor = 'grabbing';
+});
+
+window.addEventListener('pointermove', (e)=>{
+  if(!isPointerDown) return;
+  const dx = e.clientX - pointerStartX;
+  const panel = srvTrack.querySelector('.srv-panel');
+  const pw = panel ? panel.offsetWidth + 3 : window.innerWidth * .84;
+  const minX = -(srvTotal-1) * pw;
+  const maxX = 0;
+  currentDragX = trackStartX + dx;
+  // clamp with slight resistance
+  const over = currentDragX > maxX ? (currentDragX - maxX) * 0.35 : (currentDragX < minX ? (currentDragX - minX) * 0.35 : 0);
+  if(over) setTrackX(currentDragX - over);
+  else setTrackX(currentDragX);
+});
+
+window.addEventListener('pointerup', (e)=>{
+  if(!isPointerDown) return;
+  isPointerDown = false;
+  try{ srvTrack.releasePointerCapture(e.pointerId); }catch(e){}
+  srvTrack.style.cursor = '';
+  const dx = e.clientX - pointerStartX;
+  // if drag distance exceeds threshold, navigate
+  if(Math.abs(dx) > 80){
+    if(dx < 0) goSrv(srvIdx + 1); else goSrv(srvIdx - 1);
+  } else {
+    // snap back to current index
+    goSrv(srvIdx);
+  }
+});
+
+
+function goSrv(n) {
+  srvIdx = Math.max(0, Math.min(srvTotal - 1, n));
+  const panel = srvTrack.querySelector('.srv-panel');
+  const pw = panel ? panel.offsetWidth + 3 : window.innerWidth * .84;
+  gsap.to(srvTrack, { x: -srvIdx * pw, duration:.85, ease:'power3.inOut' });
+  srvCur.textContent = String(srvIdx + 1).padStart(2, '0');
+  // update per-panel control states
+  srvPanels = Array.from(srvTrack.querySelectorAll('.srv-panel'));
+  srvPanels.forEach((p,i) => {
+    const prev = p.querySelector('.text-prev');
+    const next = p.querySelector('.text-next');
+    if(prev) prev.classList.toggle('disabled', i === 0);
+    if(next) next.classList.toggle('disabled', i === (srvTotal - 1));
+  });
+}
+// wire text-column controls
+function wireTextControls(){
+  srvPanels = Array.from(srvTrack.querySelectorAll('.srv-panel'));
+  srvPanels.forEach((p, i) => {
+    const btnPrev = p.querySelector('.text-prev');
+    const btnNext = p.querySelector('.text-next');
+    if(btnPrev){ btnPrev.addEventListener('click', (e)=>{ e.stopPropagation(); if(i>0) goSrv(i-1); }); }
+    if(btnNext){ btnNext.addEventListener('click', (e)=>{ e.stopPropagation(); if(i < srvTotal-1) goSrv(i+1); }); }
+    // set initial disabled state
+    if(btnPrev) btnPrev.classList.toggle('disabled', i === 0);
+    if(btnNext) btnNext.classList.toggle('disabled', i === (srvTotal - 1));
+  });
+}
+wireTextControls();
+
+/* swipe */
+let tsX = 0;
+document.getElementById('srv-outer').addEventListener('touchstart', e => { tsX = e.touches[0].clientX; });
+document.getElementById('srv-outer').addEventListener('touchend', e => {
+  const d = tsX - e.changedTouches[0].clientX;
+  if (Math.abs(d) > 45) d > 0 ? goSrv(srvIdx + 1) : goSrv(srvIdx - 1);
+});
+
+/* keyboard for services when in view */
+document.addEventListener('keydown', e => {
+  const srvRect = document.getElementById('services').getBoundingClientRect();
+  if (srvRect.top < window.innerHeight && srvRect.bottom > 0) {
+    if (e.key === 'ArrowRight') goSrv(srvIdx + 1);
+    if (e.key === 'ArrowLeft')  goSrv(srvIdx - 1);
+  }
+});
+
+/* ─── ACCORDION ─── */
+document.querySelectorAll('.acc-hd').forEach(hd => {
+  hd.addEventListener('click', () => {
+    const item = hd.parentElement;
+    const open = item.classList.contains('open');
+    document.querySelectorAll('.acc-item').forEach(i => i.classList.remove('open'));
+    if (!open) item.classList.add('open');
+  });
+});
+
+/* ─── RESIZE → recalc services ─── */
+window.addEventListener('resize', () => goSrv(srvIdx));
+
+/* ─── HAMBURGER / MOBILE NAV ─── */
+const burger = document.getElementById('burger');
+const navMobile = document.getElementById('nav-mobile');
+let mobileNavOpen = false;
+
+function closeMobileNav() {
+  mobileNavOpen = false;
+  burger.classList.remove('open');
+  navMobile.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+burger.addEventListener('click', () => {
+  mobileNavOpen = !mobileNavOpen;
+  burger.classList.toggle('open', mobileNavOpen);
+  navMobile.classList.toggle('open', mobileNavOpen);
+  document.body.style.overflow = mobileNavOpen ? 'hidden' : '';
+});
+
+/* close mobile nav on escape */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && mobileNavOpen) closeMobileNav();
+});
+</script>
+</body>
+</html>
